@@ -4,26 +4,11 @@ How to set up QTLNetMiner on a Linux-based server
 Creation of the knowledge networks
 ==========================
 
-Software to install:
-----------------------
-
-A fairly recent Java version
-Ondex (from http://www.ondex.org/)
-
-Run Ondex:
---------------
-
-Download and extract the latest ondex versions
-
-cd ondex/
-bash runme.sh
-
-After a few seconds, the Ondex window should pop up. In there, use “Tools → Integrator” to create a workflow of your data import and export, always ending with the “OXLExport” step. We will use that OXL file in the web server. There are tutorials out there on how to create sophisticated knowledge graphs using Ondex, see http://www.ondex.org/doc.shtml
 
 Installation of the QTLNetMiner web server
 ================================
 
-For each instance of QTLNetMiner, there are two different programs: A server and a client. The “client” is the data visualization part, the web-page with JavaScript and pictures which will be deployed on a Tomcat  server. The “server” is the data management part, a Java applet which runs and queries the Ondex knowledge network based on parsing the OXL file.
+For each instance of QTLNetMiner, there are two different programs: A **server** and a **client**. The “client” handles the data visualization part, the web-page with JavaScript and pictures which will be deployed on a Tomcat server. The “server” handles the data management part which queries the Ondex knowledge network based on the parsed OXL file and uses a Java applet (**OndexWeb**) for generating the network graph.
  
 When a user navigates to an instance of QTLNetMiner such as https://ondex.rothamsted.ac.uk/QTLNetMinerArabidopsis/ s(he) first sees the QTLNetMiner client. Once a search query is entered by the user, the QTLNetMiner “client” asks the “server”'s knowledge network about the query. The “server” creates an answer, sends that back to the “client”, and then it's the “client”'s task to visualise that data. To keep them both apart each QTLNetMiner project consists of two folders: “client” and “server”.
 
@@ -182,19 +167,27 @@ This file needs start, end positions and colors for all chromosomes.
 
 This file needs start, end and chromosome for all known genes.
 
+    client/src/main/webapp/html/data/sampleQuery.xml
+
+Add details for sample queries.
+
     client/pom.xml
 
 Replace the name of the organism and increase modelVersion if needed.
+
+    QTLNetMiner/pom.xml
+
+The QTLNetMiner pom.xml file also needs to have the name of your project folder (as a “module”) in order for it to be built and packaged as a part of the main QTLNetMiner project.
 
 
 Customising “server”
 --------------------------
 
-The most important file to customise is server/src/main/resources/config.xml
+The most important file to customize is server/src/main/resources/config.xml
 The directory under <entry key="DataPath"> has to point to the same directory the “client” talks to under “var data_url” (i.e., "http://localhost:8080/test_data") but not from the point of view of the client (URL + path) but from the point of view of the server (complete path, i.e.,  “/var/www/qtltserver/test_data”).
 The server port has to be identical to “client”'s server port.
 
-The following files have to be customised as well:
+The following files have to be customized as well:
 
     server/src/main/resources/chromosomes.xml
 
