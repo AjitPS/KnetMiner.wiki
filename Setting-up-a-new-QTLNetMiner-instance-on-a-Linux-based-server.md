@@ -1,10 +1,6 @@
 How to set up QTLNetMiner on a Linux-based server
 ======================================
 
-Creation of the knowledge networks
-==========================
-
-
 Installation of the QTLNetMiner web server
 ================================
 
@@ -99,18 +95,6 @@ Navigate to the root directory of QTLNetMiner (the one with the files “README.
 There will be a few warnings (like “GroupId is duplicate of parent groupId” but you can ignore these.
 
 These projects also depend on Ondex code, so we have to import that one into Eclipse, as well. 
-
-Ondex (optional)
----------
-
-As it's hosted under SVN you may have to install the “Subversive” plug-in in Eclipse.
-Go under “Help → Install New Software...”, enter “http://www.eclipse.org/subversive/downloads.php” under “Work with:”, search for “subversive” and select at least “Subversive SVN Team Provider”. Click “Next”, read (of course) and accept the license, and click “Finish”. It will prompt you to restart Eclipse after a while.
-
-To import Ondex, click “File → Import... → select “SVN”, “Project from SVN”
-Under URL insert http://svn.code.sf.net/p/ondex/code/trunk if it asks about truncating, click “Yes”
-In the “Check out as” window, select “Check out as a project with the name specified” and enter “Ondex”. Click “Finish”, and wait a while as the project is more than two gigabytes in size.
-
-As a side-effect, your Eclipse is now set up to deal with the most common forms of version control.
 
 Customising both server and client
 ------------------------------------------
@@ -232,4 +216,8 @@ After running “mvn package”, there is a zip-archive in server/target/ ending
 
 Check runme.sh again to see whether Xmx is set to something reasonable and whether the path to Java and the OXL file actually exist. Then, start runme.sh and check stdout.log for any errors. It is advisable to first start java manually without redirecting of STDOUT and STDERR and without nohup to catch any simple mistakes.
 
-You should now be able to enter queries into the web-page, the server should create temporrary files in your data_url's folder and results should be displayed.
+You should now be able to enter queries into the web-page, the server should create temporary files in your data_url's folder and results should be displayed.
+
+Creation of the knowledge networks
+==========================
+
