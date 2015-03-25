@@ -217,7 +217,3 @@ After running “mvn package”, there is a zip-archive in server/target/ ending
 Check runme.sh again to see whether Xmx is set to something reasonable and whether the path to Java and the OXL file actually exist. Then, start runme.sh and check stdout.log for any errors. It is advisable to first start java manually without redirecting of STDOUT and STDERR and without nohup to catch any simple mistakes.
 
 You should now be able to enter queries into the web-page, the server should create temporary files in your data_url's folder and results should be displayed.
-
-Creation of the knowledge networks
-==========================
-
