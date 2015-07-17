@@ -11,9 +11,11 @@ _Note: If the “New Network Viewer” button is not visible, users should **emp
 ![Using Sample Queries](https://ondex.rothamsted.ac.uk/QTLNetMiner/New_Network_1.png)
 
 **2. Select genes...**
+
 ![Both Network Viewer Buttons](https://ondex.rothamsted.ac.uk/QTLNetMiner/New_Network_2.png)
 
 **3. View in new Network Viewer...**
+
 ![New Network Viewer](https://ondex.rothamsted.ac.uk/QTLNetMiner/NewNetworkViewer.png)
 
 ### Features
