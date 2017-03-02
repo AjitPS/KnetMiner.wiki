@@ -1,4 +1,4 @@
-This document will guide you through connecting a relatively complete knowledge network to load into the server of QTLNetMiner.
+This document will guide you through connecting a relatively complete knowledge network to load into the server of KnetMiner.
 
 ## Required knowledge
 
@@ -10,14 +10,14 @@ We only need Ondex which you can download for free [here](http://www.ondex.org/v
 
 ## Data needed
 
-In this case, we'll work with _Brassica oleracea_ ([see Ensembl](http://plants.ensembl.org/Brassica_oleracea/Info/Index)) which we'll then link to the already created _Arabidopsis thaliana_ network. The taxonomy ID is 109376, you will need to enter that one into the config.xml in QTLNetMiner's server. Download the peptides and the gene gff3 from [here](ftp://ftp.ensemblgenomes.org/pub/plants/release-26/fasta/brassica_oleracea/pep/) and [here](ftp://ftp.ensemblgenomes.org/pub/plants/release-26/gff3/brassica_oleracea/), this will be our simplest network, the one linking genes to their respective proteins.
+In this case, we'll work with _Brassica oleracea_ ([see Ensembl](http://plants.ensembl.org/Brassica_oleracea/Info/Index)) which we'll then link to the already created _Arabidopsis thaliana_ network. The taxonomy ID is 109376, you will need to enter that one into the config.xml in KnetMiner's server. Download the peptides and the gene gff3 from [here](ftp://ftp.ensemblgenomes.org/pub/plants/release-26/fasta/brassica_oleracea/pep/) and [here](ftp://ftp.ensemblgenomes.org/pub/plants/release-26/gff3/brassica_oleracea/), this will be our simplest network, the one linking genes to their respective proteins.
 
 ## Folder structure
 
 Since we will create a few smaller "sub"-networks it is useful to create folders for each subnetwork. "Officially" each organism's project is structured like this (you can see it "in action" [here](https://ondex.rothamsted.ac.uk/QTLNetMiner/releasenotes/))
 
 ```
-qtlnetminer
+knetminer
 |
 |-- homology (parental folder for all homology related information)
 |   |
@@ -106,11 +106,45 @@ As you can see, the steps and plugins are the same. You can either run these ste
 
     bash ondex-mini/runme.sh tlnetminer/organisms/BrassicaOleracea/Gene_Protein/Gene_Protein.xml
 
-This will give you the same results. Once you have finished loading the gff3 file, test the resulting graph in Ondex whether everything was loaded correctly - are the genes and proteins connected via a relation? Are the names and labels correct? If everything looks OK, congratulations, you have your beginner's network of genes connected to the proteins they encode.
+This will give you the same results. Once you have finished loading the gff3 file, test the resulting graph in Ondex whether everything was loaded correctly - are the genes and proteins connected via a relation? Are the names and labels correct?
+
+It should look like this:
+
+![Working Ondex connection](http://i.imgur.com/5Mcs3U3.png)
+
+And the XML report should have something like:
+
+```
+      <conceptClasses>
+        <conceptClass>
+          <id>Gene</id>
+          <count>101040</count>
+        </conceptClass>
+        <conceptClass>
+          <id>Protein</id>
+          <count>101040</count>
+        </conceptClass>
+      </conceptClasses>
+      <relationTypes>
+        <relationType>
+          <id>enc</id>
+          <count>101040</count>
+        </relationType>
+      </relationTypes>
+```
+
+With malformed gff3 files you may have 0 enc(odes) relations. I've had that happen with a gff3 file where the 'Alias' field had the same name as the peptides in the proteins fasta, not the first ID field.
+
+If everything looks OK, congratulations, you have your beginner's network of genes connected to the proteins they encode.
 
 ## Adding protein domains
 
 Now let's add some protein domains. You can get domains from [BioMart](http://plants.ensembl.org/biomart/martview/b0290503aa21e7aa6465382793942ba3),  choose "Brassica oleracea". Click on "Features", de-select everything under "Gene Attributes" and select only "Protein stable ID". Open "Protein Domains" and select "InterPro ID", "InterPro short description" and "InterPro description". You'll see a few example rows. Click on "Results" in the top left corner and you'll see the beginning of the table, download the whole table using the "Go" button into `organisms/Brassicaoleracea/Protein_Domain/Protein_InterPro/Protein_InterPro.txt`.
+
+You can (optionally) remove lines without InterPro domains using 
+
+    awk '{if ($2 != "")  print}' Protein_Interpro.txt > Fixed_Protein_Interpro.txt
+    mv Fixed_Protein_Interpro.txt Protein_Interpro.txt
 
 We'll use the Ondex Console to load this data. Open Ondex using `bash ondex/runme.sh`, click on "Start a new graph", and open the console using "Tools -> Console". The language used in the console is similar to Javascript, here is the code to create a graph out of the InterPro data:
 
@@ -194,6 +228,12 @@ At this stage, we have at least three networks - one linking genes to proteins, 
 ```
 This will compare the names of all concepts/nodes in the network and merge them if they are identical. After running this XML either using Ondex-mini or Ondex, you have one network showing the PFam and InterPro domains for all proteins encoded by their respective genes.
 
+The Brassicaoleracea_Report.xml is XML without any linebreaks, here's a piece of Python to pretty-print the XML:
+
+    python -c 'import lxml.etree as etree; x = etree.parse("Boleracea_report.xml"); print etree.tostring(x, pretty_print = True)'
+
+(depends on lxml)
+
 ## Homology
 
 Next, we'll see whether we can connect some homologous proteins to our _B. oleracea_ proteins.
@@ -216,7 +256,11 @@ Bo7g104470.1	AT4G16490.1	ortholog_one2many	87	84	1
 (etc.)
 ```
 
-Now there are a few lines where the _B. oleracea_ proteins did not show a homology to _A. thaliana_ like 'Bo7g104270.1' here, delete these using any tool or programming language you like. Save that table under `homology/BioMart/Boleracea_Arabidopsis.txt`. At this point, it may be advisable to save the URL of the table you generated - on the BioMart page, click "URL" in the top right corner, and you'll get something like: 
+Now there are a few lines where the _B. oleracea_ proteins did not show a homology to _A. thaliana_ like 'Bo7g104270.1' here, delete these using any tool or programming language you like, here in AWK:
+
+    awk '{if ( $2 != "") print}' your_file > your_cleaned_file.txt
+
+Save that table under `homology/BioMart/Boleracea_Arabidopsis.txt`. At this point, it may be advisable to save the URL of the table you generated - on the BioMart page, click "URL" in the top right corner, and you'll get something like: 
 
 ```
 http://plants.ensembl.org/biomart/martview?VIRTUALSCHEMANAME=plants_mart_26&ATTRIBUTES=boleracea_eg_gene.default.homologs.ensembl_peptide_id|boleracea_eg_gene.default.homologs.athaliana_eg_homolog_ensembl_peptide|boleracea_eg_gene.default.homologs.athaliana_eg_orthology_type|boleracea_eg_gene.default.homologs.athaliana_eg_homolog_perc_id|boleracea_eg_gene.default.homologs.athaliana_eg_homolog_perc_id_r1|boleracea_eg_gene.default.homologs.athaliana_eg_homolog_is_tree_compliant&FILTERS=&VISIBLEPANEL=resultspanel
@@ -414,4 +458,4 @@ It would not be wise to run this XML file on a laptop, it's best to use ondex-mi
 </Ondex>
 ```
 
-The final OXL (in this case named `qtlnetminer/xnets/brassnet/BrassOleNet_2015.oxl`) will be used in the QTLNetMiner server.
+The final OXL (in this case named `qtlnetminer/xnets/brassnet/BrassOleNet_2015.oxl`) will be used in the KnetMiner server.
